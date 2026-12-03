@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Battle Ledger</title>
+<meta name="theme-color" content="#1b1d24">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root{
+  --bg:#f6f7f9; --panel:#fff; --ink:#1b1d24; --ink2:#5b6170; --line:#e3e6ec; --accent:#3b6fd8; --accent-soft:#dfe8fb;
+  --win:#1f8a4c; --win-bg:#e3f4ea; --loss:#c23b3b; --loss-bg:#fbe6e6; --warn:#a86a00; --warn-bg:#fff3d6;
+  --bar:#3b6fd8; --bar-track:#edf0f5;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#14161b; --panel:#1d2027; --ink:#e8eaf0; --ink2:#9aa1b2; --line:#2e323c; --accent:#7ea4f2; --accent-soft:#25324d;
+  --win:#5ccb8a; --win-bg:#173324; --loss:#f08080; --loss-bg:#3a1d1f; --warn:#f2c060; --warn-bg:#3a2f15;
+  --bar:#7ea4f2; --bar-track:#2a2e37;
+}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+a{color:var(--accent)}
+header{position:sticky;top:0;z-index:10;background:var(--panel);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:0 14px;flex-wrap:wrap}
+header h1{font-size:16px;margin:0;padding:10px 0;white-space:nowrap}
+header h1 small{color:var(--ink2);font-weight:400}
+nav{display:flex;gap:2px;flex-wrap:wrap}
+nav button{background:none;border:0;border-bottom:2px solid transparent;padding:12px 10px;color:var(--ink2);font:inherit;cursor:pointer}
+nav button.on{color:var(--ink);border-bottom-color:var(--accent);font-weight:600}
+#profileSel{margin-left:auto}
+#status{font-size:12px;color:var(--ink2);white-space:nowrap}
+main{padding:16px;max-width:1500px;margin:0 auto}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+.panel h2{font-size:15px;margin:0 0 10px}
+.panel h3{font-size:13px;margin:0 0 8px;color:var(--ink2);text-transform:uppercase;letter-spacing:.04em}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(420px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+input,select,textarea,button{font:inherit;color:inherit}
+input[type=text],input[type=number],input[type=url],select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+textarea{width:100%;min-height:110px;font-family:ui-monospace,monospace;font-size:12px}
+button.btn{background:var(--accent);color:#fff;border:0;border-radius:6px;padding:7px 12px;cursor:pointer}
+button.btn.sec{background:var(--accent-soft);color:var(--ink)}
+button.btn.danger{background:var(--loss)}
+button.btn:disabled{opacity:.5;cursor:default}
+label.f{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--ink2)}
+.row{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;position:sticky;top:46px;z-index:5;background:var(--bg);padding:8px 0 10px;margin-top:-8px}
+.filters select{max-width:170px}
+.filters .desc{font-size:12px;color:var(--ink2);flex-basis:100%}
+table{border-collapse:collapse;width:100%}
+th,td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle;white-space:nowrap}
+th{font-size:12px;color:var(--ink2);font-weight:600;cursor:pointer;user-select:none;position:sticky;top:0;background:var(--panel)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+tr:hover td{background:var(--accent-soft)}
+.scroll{overflow:auto;max-height:75vh}
+.ic{width:40px;height:30px;object-fit:cover;object-position:center 30%;vertical-align:middle;image-rendering:pixelated}
+.ic.lg{width:64px;height:52px}
+.ict{display:inline-block;font-size:10px;max-width:56px;overflow:hidden;text-overflow:ellipsis;vertical-align:middle;color:var(--ink2)}
+.mons{display:inline-flex;gap:0;align-items:center}
+.pill{display:inline-block;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:600}
+.W{background:var(--win-bg);color:var(--win)} .L{background:var(--loss-bg);color:var(--loss)} .T,.U,.I{background:var(--warn-bg);color:var(--warn)}
+.muted{color:var(--ink2)}
+.big{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.tile .lbl{font-size:12px;color:var(--ink2)}
+.tile .sub{font-size:12px;color:var(--ink2)}
+.bar{display:flex;align-items:center;gap:8px}
+.bar .track{flex:1;height:10px;background:var(--bar-track);border-radius:4px;overflow:hidden;min-width:60px}
+.bar .fill{height:100%;background:var(--bar);border-radius:0 4px 4px 0}
+.bar .v{min-width:92px;text-align:right;font-variant-numeric:tabular-nums;font-size:12px}
+.err{background:var(--loss-bg);color:var(--loss);border-radius:8px;padding:8px 12px;margin-bottom:10px}
+.ok{background:var(--win-bg);color:var(--win);border-radius:8px;padding:8px 12px;margin-bottom:10px}
+.note{width:100%;min-width:160px;border:1px solid transparent;background:transparent;padding:3px 5px;border-radius:4px}
+.note:focus{border-color:var(--line);background:var(--bg)}
+.mon-card{display:flex;gap:10px;align-items:flex-start}
+.mon-card ul{margin:2px 0 0;padding-left:16px;font-size:12px}
+.small{font-size:12px}
+details summary{cursor:pointer}
+.sheet{font-size:12px;color:var(--ink2);white-space:normal}
+.prog{height:4px;background:var(--bar-track);border-radius:2px;overflow:hidden;width:120px;display:inline-block;vertical-align:middle}
+.prog i{display:block;height:100%;background:var(--accent);width:0}
+.hidden{display:none!important}
+[data-plan]{width:135px}
+kbd{border:1px solid var(--line);border-radius:4px;padding:0 4px;font-size:11px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Battle <small>Ledger</small></h1>
+  <nav id="tabs"></nav>
+  <select id="profileSel" title="Team profile"></select>
+  <span id="status"></span>
+</header>
+<main id="main"></main>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

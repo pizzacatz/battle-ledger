@@ -1,0 +1,10 @@
+{
+  "name": "Battle Ledger",
+  "short_name": "Ledger",
+  "description": "Fast, offline Showdown VGC replay stats and matchup planning.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#14161b",
+  "theme_color": "#1b1d24",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
